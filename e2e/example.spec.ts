@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { LoginAccount } from '../pages/LoginAccount';
 import { MenuSelection } from '../pages/MenuSelection';
+import { beforeEach } from 'node:test';
 
-test('Login to sauce demo website', async ({ page }) => {
+test.beforeEach('Login to sauce demo website', async ({ page }) => {
   const loginAccount = new LoginAccount(page);
   loginAccount.goTo();
   loginAccount.fillForm();
@@ -11,10 +12,7 @@ test('Login to sauce demo website', async ({ page }) => {
 });
 
 test('Go to All items page from menu', async ({ page }) => {
-  const loginAccount = new LoginAccount(page);
   const menuSelection = new MenuSelection(page);
-  await loginAccount.goTo();
-  await loginAccount.fillForm();
 
   // Open the menu
   await menuSelection.selectMenu();
@@ -27,10 +25,7 @@ test('Go to All items page from menu', async ({ page }) => {
 });
 
 test('Go to about page from menu', async ({ page }) => {
-  const loginAccount = new LoginAccount(page);
   const menuSelection = new MenuSelection(page);
-  await loginAccount.goTo();
-  await loginAccount.fillForm();
 
   // Open the menu
   await menuSelection.selectMenu();
@@ -43,11 +38,9 @@ test('Go to about page from menu', async ({ page }) => {
 });
 
 test('Go to Logout page from menu', async ({ page }) => {
-  const loginAccount = new LoginAccount(page);
+  
   const menuSelection = new MenuSelection(page);
-  await loginAccount.goTo();
-  await loginAccount.fillForm();
-
+ 
   // Open the menu
   await menuSelection.selectMenu();
 
@@ -71,9 +64,6 @@ test('get started link', async ({ page }) => {
 });
 
 test('add product to cart and confirm it is added', async ({ page }) => {
-  const loginAccount = new LoginAccount(page);
-  await loginAccount.goTo();
-  await loginAccount.fillForm();
 
   // Add the "Sauce Labs Backpack" to the cart
   const product = page.locator('.inventory_item').filter({ hasText: 'Sauce Labs Backpack' });
@@ -87,5 +77,22 @@ test('add product to cart and confirm it is added', async ({ page }) => {
   await expect(page.locator('.inventory_item_name')).toContainText('Sauce Labs Backpack');
 });
 
+test('add item then remove it from cart', async ({ page }) => {
 
+  const product = page.locator('.inventory_item').filter({ hasText: 'Sauce Labs Backpack' });
+  const actionButton = product.locator('button');
+
+  // Add to cart
+  await actionButton.click();
+  await expect(actionButton).toHaveText('Remove');
+  await expect(page.locator('.shopping_cart_badge')).toHaveText('1');
+
+  // Remove from cart
+  await actionButton.click();
+  await expect(page.locator('.shopping_cart_badge')).toHaveCount(0);
+
+  // Open cart and verify it's empty
+  await page.locator('.shopping_cart_link').click();
+  await expect(page.locator('.cart_item')).toHaveCount(0);
+});
 
