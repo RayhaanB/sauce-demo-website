@@ -96,3 +96,16 @@ test('add item then remove it from cart', async ({ page }) => {
   await expect(page.locator('.cart_item')).toHaveCount(0);
 });
 
+test('screenshot when adding product to cart', async ({ page }, testInfo) => {
+  // Add the "Sauce Labs Backpack" to the cart
+  const product = page.locator('.inventory_item').filter({ hasText: 'Sauce Labs Backpack' });
+  await product.locator('button').click();
+
+  // Verify cart badge shows 1
+  await expect(page.locator('.shopping_cart_badge')).toHaveText('1');
+
+  // Take a screenshot after adding to cart and attach it to the test report
+  const screenshotBuffer = await page.screenshot({ path: 'test-results/add-to-cart.png', fullPage: true });
+  await testInfo.attach('add-to-cart', { body: screenshotBuffer, contentType: 'image/png' });
+});
+
